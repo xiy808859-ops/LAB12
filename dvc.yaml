@@ -1,0 +1,119 @@
+﻿stages:
+  preprocess:
+    cmd: python eda.py
+    deps:
+      - eda.py
+      - data/life_expectancy_data.csv
+    outs:
+      - data/X_train.csv
+      - data/X_test.csv
+      - data/X_sim.csv
+      - data/y_train.csv
+      - data/y_test.csv
+      - data/y_sim.csv
+      - reports/feature_importance.csv
+      - reports/figures/target_distribution.png
+      - reports/figures/correlation_heatmap.png
+      - reports/figures/top_features.png
+
+  linear_regression:
+    cmd: python linear_regression/linear_regression.py
+    deps:
+      - linear_regression/linear_regression.py
+      - data/X_train.csv
+      - data/X_test.csv
+      - data/X_sim.csv
+      - data/y_train.csv
+      - data/y_test.csv
+      - data/y_sim.csv
+    outs:
+      - models/linear_regression/linear_regression_model.pkl
+      - models/linear_regression/scaler.pkl
+    metrics:
+      - models/linear_regression/metrics.csv:
+          cache: false
+
+  decision_tree:
+    cmd: python Decision_Tree/decision_tree.py
+    deps:
+      - Decision_Tree/decision_tree.py
+      - data/X_train.csv
+      - data/X_test.csv
+      - data/X_sim.csv
+      - data/y_train.csv
+      - data/y_test.csv
+      - data/y_sim.csv
+    outs:
+      - models/decision_tree/decision_tree_model.pkl
+    metrics:
+      - models/decision_tree/metrics.csv:
+          cache: false
+
+  catboost:
+    cmd: python catboost/catboost.py
+    deps:
+      - catboost/catboost.py
+      - data/X_train.csv
+      - data/X_test.csv
+      - data/X_sim.csv
+      - data/y_train.csv
+      - data/y_test.csv
+      - data/y_sim.csv
+    outs:
+      - models/catboost/catboost_model.cbm
+    metrics:
+      - models/catboost/metrics.csv:
+          cache: false
+
+  xgboost:
+    cmd: python XGBoost/xgboost.py
+    deps:
+      - XGBoost/xgboost.py
+      - data/X_train.csv
+      - data/X_test.csv
+      - data/X_sim.csv
+      - data/y_train.csv
+      - data/y_test.csv
+      - data/y_sim.csv
+    outs:
+      - models/xgboost/xgboost_model.json
+    metrics:
+      - models/xgboost/metrics.csv:
+          cache: false
+
+  neural_network:
+    cmd: python Neural_Network/neural_network.py
+    deps:
+      - Neural_Network/neural_network.py
+      - data/X_train.csv
+      - data/X_test.csv
+      - data/X_sim.csv
+      - data/y_train.csv
+      - data/y_test.csv
+      - data/y_sim.csv
+    outs:
+      - models/neural_network/mlp_model.h5
+      - models/neural_network/scaler.pkl
+    metrics:
+      - models/neural_network/metrics.csv:
+          cache: false
+
+  evaluate:
+    cmd: python compare_and_test.py
+    deps:
+      - compare_and_test.py
+      - models/linear_regression/linear_regression_model.pkl
+      - models/decision_tree/decision_tree_model.pkl
+      - models/catboost/catboost_model.cbm
+      - models/xgboost/xgboost_model.json
+      - models/neural_network/mlp_model.h5
+      - data/X_sim.csv
+      - data/y_sim.csv
+    outs:
+      - reports/figures/model_comparison_sim.png
+      - reports/figures/all_models_comparison_sim.png
+      - reports/figures/best_true_vs_pred_sim.png
+      - reports/figures/best_error_distribution_sim.png
+    metrics:
+      - model_comparison_sim.csv:
+          cache: false
